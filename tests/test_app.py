@@ -48,6 +48,15 @@ class WeatherAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Invalid API key", response.get_data(as_text=True))
 
+    @patch("app.os.getenv")
+    def test_get_weather_requires_api_key_when_missing(self, mock_getenv):
+        mock_getenv.return_value = None
+
+        with self.assertRaises(RuntimeError):
+            from app import get_weather
+
+            get_weather("London")
+
 
 if __name__ == "__main__":
     unittest.main()

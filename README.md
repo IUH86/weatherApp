@@ -38,10 +38,22 @@ A simple Flask web application that lets users select a city from a dropdown and
    pip install -r requirements.txt
    ```
 
-3. Set your OpenWeather API key:
+3. Create a local environment file for your API key:
 
    ```bash
-   export OPENWEATHER_API_KEY="your_api_key_here"
+   cp .env.example .env
+   ```
+
+4. Edit `.env` and replace the placeholder with your real OpenWeather API key:
+
+   ```bash
+   OPENWEATHER_API_KEY=your_api_key_here
+   ```
+
+5. Start the app:
+
+   ```bash
+   python app.py
    ```
 
 ## Run the App

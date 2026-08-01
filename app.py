@@ -1,10 +1,11 @@
 import os
+from pathlib import Path
+
 import requests
 from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
-DEFAULT_API_KEY = "6a173c9f3e388448ebf50028eca67e94"
 CITY_OPTIONS = [
     "London",
     "Paris",
@@ -15,8 +16,22 @@ CITY_OPTIONS = [
 ]
 
 
+def load_api_key():
+    api_key = os.getenv("OPENWEATHER_API_KEY")
+    if api_key:
+        return api_key
+
+    env_file = Path(__file__).resolve().parent / ".env"
+    if env_file.exists():
+        for line in env_file.read_text().splitlines():
+            if line.startswith("OPENWEATHER_API_KEY="):
+                return line.split("=", 1)[1].strip().strip('"\'')
+
+    return None
+
+
 def get_weather(city: str):
-    api_key = os.getenv("OPENWEATHER_API_KEY", DEFAULT_API_KEY)
+    api_key = load_api_key()
     if not api_key:
         raise RuntimeError("OPENWEATHER_API_KEY is not set")
 
