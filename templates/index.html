@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weather Forecast</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="card">
+      <h1>Weather Forecast</h1>
+      <form method="post">
+        <select name="city">
+          <option value="">Select a city</option>
+          {% for city in city_options %}
+          <option value="{{ city }}" {% if request.form.get('city') == city %}selected{% endif %}>{{ city }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Check Weather</button>
+      </form>
+
+      {% if error_message %}
+      <p class="error">{{ error_message }}</p>
+      {% endif %}
+
+      {% if weather_data %}
+      <div class="weather-result">
+        <h2>{{ weather_data.name }}, {{ weather_data.sys.country }}</h2>
+        <div class="weather-main">
+          <img src="https://openweathermap.org/img/wn/{{ weather_data.weather[0].icon }}@2x.png" alt="Weather icon">
+          <div>
+            <p class="temp">{{ weather_data.main.temp }}°C</p>
+            <p class="description">{{ weather_data.weather[0].description | title }}</p>
+          </div>
+        </div>
+        <div class="details">
+          <p>Humidity: {{ weather_data.main.humidity }}%</p>
+          <p>Wind: {{ weather_data.wind.speed }} m/s</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>

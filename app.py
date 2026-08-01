@@ -1,0 +1,67 @@
+import os
+import requests
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+DEFAULT_API_KEY = "6a173c9f3e388448ebf50028eca67e94"
+CITY_OPTIONS = [
+    "London",
+    "Paris",
+    "Tokyo",
+    "New York",
+    "Sydney",
+    "Dubai",
+]
+
+
+def get_weather(city: str):
+    api_key = os.getenv("OPENWEATHER_API_KEY", DEFAULT_API_KEY)
+    if not api_key:
+        raise RuntimeError("OPENWEATHER_API_KEY is not set")
+
+    url = (
+        "https://api.openweathermap.org/data/2.5/weather"
+        "?q=" + city + "&appid=" + api_key + "&units=metric"
+    )
+
+    response = requests.get(url, timeout=10)
+    if response.status_code != 200:
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        detail = payload.get("message") or f"Weather API error ({response.status_code})"
+        raise RuntimeError(detail)
+
+    response.raise_for_status()
+    return response.json()
+
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    weather_data = None
+    error_message = None
+
+    if request.method == "POST":
+        city = request.form.get("city", "").strip()
+        if not city:
+            error_message = "Please enter a city name"
+        else:
+            try:
+                weather_data = get_weather(city)
+            except RuntimeError as exc:
+                error_message = str(exc)
+            except Exception as exc:
+                error_message = str(exc) or "Unable to fetch weather for that city"
+
+    return render_template(
+        "index.html",
+        weather_data=weather_data,
+        error_message=error_message,
+        city_options=CITY_OPTIONS,
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
