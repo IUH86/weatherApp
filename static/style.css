@@ -72,3 +72,36 @@ button {
   margin-top: 0.75rem;
   color: #4b5563;
 }
+
+.forecast-section {
+  margin-top: 1rem;
+}
+
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 0.75rem;
+}
+
+.forecast-item {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.forecast-date {
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+.forecast-temp {
+  margin: 0.25rem 0;
+  font-weight: bold;
+}
+
+.forecast-desc {
+  font-size: 0.85rem;
+  color: #4b5563;
+  margin: 0;
+}

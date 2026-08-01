@@ -37,6 +37,22 @@
           <p>Humidity: {{ weather_data.main.humidity }}%</p>
           <p>Wind: {{ weather_data.wind.speed }} m/s</p>
         </div>
+
+        {% if forecast_data %}
+        <div class="forecast-section">
+          <h3>7-Day Forecast</h3>
+          <div class="forecast-list">
+            {% for item in forecast_data %}
+            <div class="forecast-item">
+              <p class="forecast-date">{{ item.date }}</p>
+              <img src="https://openweathermap.org/img/wn/{{ item.icon }}@2x.png" alt="Weather icon">
+              <p class="forecast-temp">{{ item.temp }}°C</p>
+              <p class="forecast-desc">{{ item.description | title }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
       </div>
       {% endif %}
     </div>

@@ -53,9 +53,44 @@ def get_weather(city: str):
     return response.json()
 
 
+def get_forecast(city: str):
+    api_key = load_api_key()
+    if not api_key:
+        raise RuntimeError("OPENWEATHER_API_KEY is not set")
+
+    url = (
+        "https://api.openweathermap.org/data/2.5/forecast"
+        "?q=" + city + "&appid=" + api_key + "&units=metric"
+    )
+
+    response = requests.get(url, timeout=10)
+    if response.status_code != 200:
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
+        detail = payload.get("message") or f"Weather API error ({response.status_code})"
+        raise RuntimeError(detail)
+
+    response.raise_for_status()
+    payload = response.json()
+    forecast_items = []
+    for item in payload.get("list", [])[:8]:
+        forecast_items.append(
+            {
+                "date": item.get("dt_txt", "").split(" ")[0],
+                "temp": round(item.get("main", {}).get("temp", 0)),
+                "description": item.get("weather", [{}])[0].get("description", ""),
+                "icon": item.get("weather", [{}])[0].get("icon", ""),
+            }
+        )
+    return forecast_items
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     weather_data = None
+    forecast_data = None
     error_message = None
 
     if request.method == "POST":
@@ -65,6 +100,7 @@ def index():
         else:
             try:
                 weather_data = get_weather(city)
+                forecast_data = get_forecast(city)
             except RuntimeError as exc:
                 error_message = str(exc)
             except Exception as exc:
@@ -73,6 +109,7 @@ def index():
     return render_template(
         "index.html",
         weather_data=weather_data,
+        forecast_data=forecast_data,
         error_message=error_message,
         city_options=CITY_OPTIONS,
     )
